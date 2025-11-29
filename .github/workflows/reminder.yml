@@ -1,0 +1,31 @@
+name: Monthly PLN Reminder
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 1 23-25 * *" # 08:00 WIB = 01:00 UTC
+
+jobs:
+  send_reminder:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.13"
+
+      - name: Install Poetry
+        run: pip install poetry
+
+      - name: Install dependencies
+        run: poetry install --no-interaction
+
+      - name: Run reminder script
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+        run: poetry run python scripts/send_reminder.py
